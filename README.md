@@ -1,7 +1,7 @@
 # Aphasiatherapy SimpTell
 
 Aphasiatherapy SimpTell is the adaptive home-training companion inside the wider
-`aphasiatherapy_umbrella`. It enables people recovering from aphasia to practice
+`aphasiatherapy_umbrella`. It enables people with aphasia to practice
 elliptical constructions. This README documents the functional structure, object model, and collaborative work streams that underpin the SimpTell application.
 
 ## About this export
