@@ -1,0 +1,49 @@
+  <!-- Card -->
+<.content_card class="w-[755px] max-w-full">
+  <:header>
+    <h2 class="text-2xl font-bold mb-6">Welkom <%= @client.first_name %>,</h2>
+
+    <!-- Tabs -->
+    <div class="flex  mb-6">
+      <a href={aphasiatherapy_client_web_url()}>
+        <button type="button" class="flex items-center space-x-1 px-4 py-2 border border-neutral-700 rounded-l-super text-neutral-700 bg-white">
+            <.pencil_icon />
+          <span>Woordvinding oefeningen</span>
+        </button>
+      </a>
+      <button class="flex items-center space-x-1 px-4 py-2 bg-neutral-700 text-white rounded-r-super">
+          <.brain_icon />
+        <span>SimpTell</span>
+      </button>
+    </div>
+  </:header>
+
+    <%= if @client_cycluses |> Enum.count > 0 do %>
+      <p class="text-gray-800 font-medium">Jouw voortgang</p>
+      <p class="text-gray-500 mb-2">Niveau <%= @client.simptell_level %> van de 19</p>
+
+      <!-- CTA Button -->
+      <a
+        class="bg-sky-500 hover:bg-sky-600 text-white text-base font-semibold px-6 py-2 rounded-full flex items-center justify-between space-x-2 max-w-[310px] h-10"
+        href="/cyclus">
+        <span>Ga verder met niveau <%= @client.simptell_level %></span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M9 5l7 7-7 7" />
+        </svg>
+      </a>
+    <% else %>
+      <p class="text-gray-800 font-medium">Druk op de onderstaande knop om met de oefeningen te beginnen.</p>
+      <p class="text-gray-500 mb-2">Je begint op niveau <%= @client.simptell_level %></p>
+      <div class="w-full h-2 bg-gray-200 rounded-full mb-6">
+        <div class="h-2 bg-blue-400 rounded-full" style="width: 21%"></div>
+      </div>
+
+      <!-- CTA Button -->
+      <a
+        class="bg-sky-500 hover:bg-sky-600 text-white text-sm font-semibold px-4 py-2 rounded-full flex items-center justify-between max-w-[141px] h-10 mx-auto"
+        href="/cyclus">
+        <span>Nu beginnen</span>
+        <.start_arrow_right_icon />
+      </a>
+    <% end %>
+</.content_card>

@@ -1,0 +1,142 @@
+<%= case @state.step do %>
+  <% "intro" -> %>
+    <.help_dialog
+      state={@state.step}
+      audio_src={helper_audio(@state.step)}
+      help_text="Luister eerst naar de introductie. Klik daarna op het handje om verder te gaan"
+    />
+
+  <% "order" -> %>
+    <.help_dialog
+      state={@state.step}
+      audio_src={helper_audio(@state.step)}
+      help_text="Antwoord in telegramstijl. Sleep de foto’s in de juiste volgorde. Het gaat nu alleen om de foto’s. Pas op het volgende scherm kiest u de juiste woorden"
+    />
+  
+  <% "word_form" -> %>
+    <.help_dialog
+      state={@state.step}
+      audio_src={helper_audio(@state.step)}
+      help_text="Kies de juiste woorden"
+    />
+  <% _ -> %>
+    <!-- no instructions available -->
+<% end %>
+
+<.content_card class="max-w-full">
+  <:header>
+    <h2 class="text-2xl font-bold"><%= exercise_title(@state.step) %></h2>
+  </:header>
+
+  <%= case @state.step do %>
+    <% "intro" -> %>
+      <.exercise_intro sentence={@sentence} level={@cyclus.level} />
+    <% "order" -> %>
+      <.live_component
+        module={AphasiatherapySimptellWeb.Cyclus.ExcerciseOrder}
+        id="exercise-order"
+        words={@sentence.words}
+        word_images={@word_images}
+      />
+    <% "word_form" -> %>
+      <.live_component
+        id="exercise-word-form"
+        module={AphasiatherapySimptellWeb.Cyclus.ExcerciseWordForm}
+        words={@ordered_words || @sentence.words}
+        word_images={@word_images}
+        adeptivity_preposition={@cyclus.adeptivity_preposition})
+        adeptivity_article={@cyclus.adeptivity_article}
+      />
+  <% end %>
+
+  <%= if @debug_mode do %>
+    <.debug_menu
+      answer={@answer}
+      adeptivity_rule_mistakes={@adeptivity_rule_mistakes}
+      sentence={@sentence.text}
+      cyclus={@cyclus}
+    />
+  <% end %>
+
+  <hr class="border-t my-4" />
+
+  <%= case @state.progress do %>
+    <% "invalid" -> %>
+      <div class="flex flex-col justify-center items-center gap-4">
+        <%= if @state.step == "order" do %>
+          <p>Deze volgorde is niet goed. Probeer het opnieuw.</p>
+        <% end %>
+        <button
+          class="text-sm text-white font-bold bg-brand-secondary-200 min-w-36 h-10 border border-brand-secondary-300 rounded-xl"
+          phx-click="retry"
+        >
+          Opnieuw
+        </button>
+      </div>
+    <% "audio" -> %>
+      <div class="flex flex-col justify-center items-center gap-4">
+        <.live_component
+          module={AphasiatherapySimptellWeb.Cyclus.ExcerciseAudio}
+          id="exercise-audio"
+          target_sentence={@target_sentence || @sentence.text}
+        />
+      </div>
+    <% "valid" -> %>
+      <div class="flex flex-col justify-center items-center gap-4">
+        <%= case @state.step do %>
+          <% "order" -> %>
+            <p>Goed! 👍</p>
+            <p>Ga door naar het volgende scherm en kies de juiste woorden.</p>
+
+          <% "word_form" -> %>
+            <p>Goed! 👍</p>
+        <% end %>
+        <button
+          class="text-sm text-white font-bold bg-brand-primary-500 min-w-36 h-10 border border-brand-primary-300 rounded-xl"
+          phx-click="go_to_word_forms"
+        >
+          👉
+        </button>
+      </div>
+    <% "start" -> %>
+      <div class="flex flex-col justify-center items-center gap-4">
+        <button
+          class="text-sm text-white font-bold bg-brand-primary-500 min-w-36 h-10 border border-brand-primary-300 rounded-xl"
+          phx-click="go_to_word_order"
+        >
+          Beginnen
+        </button>
+      </div>
+    <% "completed" -> %>
+      <div class="flex flex-col justify-center items-center gap-4">
+        <p>Goed! 👍</p>
+        <button
+          class="text-sm text-white font-bold bg-brand-primary-500 min-w-36 h-10 border border-brand-primary-300 rounded-xl px-2"
+          phx-click="go_to_next_sentence"
+        >
+          Volgende oefening 👉
+        </button>
+      </div>
+
+    <% "cyclus_completed" -> %>
+      <div class="flex flex-col justify-center items-center gap-4">
+        <.cyclus_completed_icon />
+        Sessie voltooid! <%= next_level_message(@cyclus, @next_level, @score, @reset) %>
+
+        <%= next_level_icon(@cyclus, @next_level, @score, @reset) %>
+
+        <.link href={~p"/cyclus"}>
+          <button
+            class="text-sm text-white font-bold bg-brand-primary-500 min-w-36 h-10 border border-brand-primary-300 rounded-xl"
+          >
+            <%= next_level_button(@cyclus, @next_level) %>
+          </button>
+        </.link>
+      </div>
+
+    <% _ -> %>
+      <span></span>
+  <% end %>
+
+  <.cyclus_progress cyclus={@cyclus} sentence={@sentence} />
+</.content_card>

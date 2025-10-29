@@ -1,0 +1,7 @@
+<div id="recorder" phx-hook="AudioRecorder" data-target-text={@target_sentence}>
+  <button class="start-button p-4 border" phx-click="start-upload" style={if @loading, do: "display:none", else: ""}>Record</button>
+  <button class="stop-button p-4 border" style={if @loading, do: "", else: "display:none"}>Stop</button>
+  <%= if @loading do %><p>Loading...</p><% end %>
+  <%= if @status == :correct do %><p>✅ Correct!</p><% end %>
+  <%= if @status == :incorrect do %><p>❌ Try again</p><% end %>
+</div>
